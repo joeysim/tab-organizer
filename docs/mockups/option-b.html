@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Group Board · Tab Organizer</title>
+  <style>
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body { margin: 0; min-height: 100vh; color: var(--text); background: var(--bg); font: 14px/1.45 system-ui, sans-serif; }
+h1,h2,h3,p { margin: 0; }
+h1 { font-size: 32px; letter-spacing: -.045em; line-height: 1.2; }
+button,input { font: inherit; color: inherit; }
+button { background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+button:hover { border-color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.muted, small { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 2px 5px; color: var(--muted); white-space: nowrap; }
+.brand { font-size: 15px; font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 10px; }
+.mark { color: var(--accent); font-size: 23px; line-height: 1; }
+.search { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--bg); color: var(--muted); }
+.search input { background: transparent; border: 0; min-width: 0; flex: 1; padding: 2px; }
+.search input::placeholder { color: var(--muted); }
+.search:focus-within { outline: 2px solid var(--accent); }
+.search input:focus-visible { outline: 0; }
+.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 650; }
+.danger { color: var(--danger); }
+.site { display: inline-grid; place-items: center; border-radius: 5px; background: color-mix(in srgb, var(--site) 16%, var(--bg)); color: var(--site); width: 23px; height: 23px; font-size: 10px; font-weight: 750; flex: none; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--group); flex: none; }
+.launch { --group: #a9a5fa; } .ops { --group: #8bceb0; } .loose { --group: #a3a6b4; }
+
+:root { --bg:#151318; --surface:#211e26; --line:#39343f; --text:#f1edf4; --muted:#b7adbf; --accent:#dfc9f8; --on-accent:#251632; --danger:#ffc0b6; }
+.top { height:65px; display:grid; grid-template-columns:1fr minmax(260px,420px) 1fr; align-items:center; gap:24px; border-bottom:1px solid var(--line); padding:0 32px; background:#1a171e; }
+.mark { font-size:21px; }
+.tools { justify-self:end; display:flex; gap:8px; }
+.ai { color:var(--accent); }
+.ai kbd { margin-left:6px; }
+main { max-width:1512px; margin:auto; padding:25px 32px 0; }
+.heading { display:flex; justify-content:space-between; align-items:end; gap:16px; margin-bottom:20px; }
+.heading p { margin-top:4px; }
+.heading button { color:var(--accent); }
+.board { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.lane { padding:0 10px 10px; border:1px solid var(--line); border-radius:12px; background:#1b181f; }
+.lane header { height:48px; display:flex; align-items:center; gap:9px; padding:0 4px; }
+.lane h2 { font-size:15px; }
+.count { color:var(--muted); margin-left:auto; }
+ul { padding:0; margin:0; list-style:none; display:grid; gap:6px; }
+li { display:flex; align-items:center; gap:9px; min-height:51px; padding:5px 9px; border:1px solid var(--line); border-radius:7px; background:var(--surface); }
+li.proposed { background:#332325; border-color:#805653; }
+.tab { background:transparent; border:0; padding:0; display:flex; gap:8px; align-items:center; text-align:left; min-width:0; }
+.tab > span:last-child { min-width:0; }
+.tab strong,.tab small { display:block; overflow:hidden; text-overflow:ellipsis; }
+.tab strong { font-size:13px; }
+.tab small { font-size:11px; }
+.status { margin-left:auto; font-size:11px; color:var(--muted); white-space:nowrap; }
+.pending { color:var(--danger); }
+.review { margin-top:17px; padding:15px 17px; border:1px solid #665472; border-radius:12px; background:#26202d; display:grid; grid-template-columns:1fr 1.5fr auto; gap:18px; align-items:center; }
+.review h2 { font-size:17px; margin:3px 0; }
+.review p { font-size:12px; }
+.review .state { color:var(--accent); font-size:12px; font-weight:650; }
+.review dl { margin:0; }
+.review dl div { display:grid; grid-template-columns:48px 1fr; gap:7px; align-items:baseline; padding:3px 0; font-size:13px; }
+.review dt { font-weight:700; }
+.review dd { margin:0; }
+.review dd span { color:var(--muted); }
+.actions { display:flex; align-items:center; gap:8px; }
+.actions .primary { color:#371d21; background:#ffc0b6; border-color:#ffc0b6; }
+footer { display:flex; gap:20px; padding:12px 0; color:var(--muted); font-size:12px; }
+footer kbd { margin-right:4px; }
+@media (max-width: 1000px) { .top,main { padding-inline:16px; } .board,.review { gap:8px; } .status { white-space:normal; } .review { grid-template-columns:1fr 1.5fr; } .actions { grid-column:1/-1; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true">▥</span> Tab Organizer</div>
+    <label class="search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search open tabs" placeholder="Search open tabs"><kbd>/</kbd></label>
+    <div class="tools">
+      <button class="ai">AI Lab <kbd>⌘ K</kbd></button>
+      <button>Settings</button>
+    </div>
+  </header>
+  <main>
+    <div class="heading">
+      <div><h1>Open tabs</h1><p class="muted">12 tabs in 2 Chrome groups, 5 ungrouped</p></div>
+      <div class="tools"><button>New group</button><button>Collections · Design references <span aria-hidden="true">⌄</span></button></div>
+    </div>
+    <div class="board" aria-label="Tabs by Chrome group">
+      <section class="lane launch" aria-labelledby="launch">
+        <header><i class="dot"></i><h2 id="launch">Product launch</h2><span class="count num">4</span></header>
+        <ul>
+          <li>
+            <input type="checkbox" aria-label="Select Pull requests in Product launch">
+            <button class="tab"><span class="site" style="--site:#c7cee1" aria-hidden="true">GH</span> <span><strong>Pull requests</strong><small>github.com</small></span></button>
+            <span class="status">Keep</span>
+          </li>
+          <li>
+            <input type="checkbox" aria-label="Select Figma — dashboard in Product launch">
+            <button class="tab"><span class="site" style="--site:#f6a893" aria-hidden="true">Fi</span> <span><strong>Figma — dashboard</strong><small>figma.com</small></span></button>
+            
+          </li>
+          <li>
+            <input type="checkbox" aria-label="Select Launch checklist in Product launch">
+            <button class="tab"><span class="site" style="--site:#d5cfbd" aria-hidden="true">N</span> <span><strong>Launch checklist</strong><small>notion.so</small></span></button>
+            
+          </li>
+          <li>
+            <input type="checkbox" aria-label="Select Dashboard staging in Product launch">
+            <button class="tab"><span class="site" style="--site:#d0d5e3" aria-hidden="true">V</span> <span><strong>Dashboard staging</strong><small>vercel.app</small></span></button>
+            
+          </li>
+        </ul>
+      </section>
+      <section class="lane ops" aria-labelledby="ops">
+        <header><i class="dot"></i><h2 id="ops">Operations</h2><span class="count num">3</span></header>
+        <ul>
+          <li>
+            <input type="checkbox" aria-label="Select Invoicing in Operations">
+            <button class="tab"><span class="site" style="--site:#b5a8fc" aria-hidden="true">S</span> <span><strong>Invoicing</strong><small>stripe.com</small></span></button>
+            
+          </li>
+          <li>
+            <input type="checkbox" aria-label="Select November forecast in Operations">
+            <button class="tab"><span class="site" style="--site:#95c6a8" aria-hidden="true">G</span> <span><strong>November forecast</strong><small>docs.google.com</small></span></button>
+            
+          </li>
+          <li>
+            <input type="checkbox" aria-label="Select Vendor renewals in Operations">
+            <button class="tab"><span class="site" style="--site:#b9b7fe" aria-hidden="true">L</span> <span><strong>Vendor renewals</strong><small>linear.app</small></span></button>
+            
+          </li>
+        </ul>
+      </section>
+      <section class="lane loose" aria-labelledby="loose">
+        <header><i class="dot"></i><h2 id="loose">Ungrouped</h2><span class="count num">5</span></header>
+        <ul>
+          <li class="proposed">
+            <input type="checkbox" aria-label="Select Pull requests in Ungrouped">
+            <button class="tab"><span class="site" style="--site:#c7cee1" aria-hidden="true">GH</span> <span><strong>Pull requests</strong><small>github.com</small></span></button>
+            <span class="status pending">Proposed close</span>
+          </li>
+          <li>
+            <input type="checkbox" aria-label="Select CSS grid reference in Ungrouped">
+            <button class="tab"><span class="site" style="--site:#8ccbd6" aria-hidden="true">M</span> <span><strong>CSS grid reference</strong><small>developer.mozilla.org</small></span></button>
+            
+          </li>
+          <li>
+            <input type="checkbox" aria-label="Select Inbox (12) in Ungrouped">
+            <button class="tab"><span class="site" style="--site:#95c6a8" aria-hidden="true">G</span> <span><strong>Inbox (12)</strong><small>mail.google.com</small></span></button>
+            
+          </li>
+          <li>
+            <input type="checkbox" aria-label="Select Quarterly roadmap in Ungrouped">
+            <button class="tab"><span class="site" style="--site:#b9b7fe" aria-hidden="true">L</span> <span><strong>Quarterly roadmap</strong><small>linear.app</small></span></button>
+            
+          </li>
+          <li>
+            <input type="checkbox" aria-label="Select Extension storage API in Ungrouped">
+            <button class="tab"><span class="site" style="--site:#ebbe80" aria-hidden="true">C</span> <span><strong>Extension storage API</strong><small>developer.chrome.com</small></span></button>
+            
+          </li>
+        </ul>
+      </section>
+    </div>
+    <section class="review" aria-labelledby="plan-title">
+      <div>
+        <p class="state">AI Lab · Pending approval</p>
+        <h2 id="plan-title">Close a duplicate tab</h2>
+        <p class="muted">Approval closes one tab. Undo can reopen it.</p>
+      </div>
+      <dl>
+        <div><dt>Keep</dt><dd>Pull requests <span>· Product launch</span></dd></div>
+        <div><dt class="danger">Close</dt><dd>Pull requests <span>· Ungrouped · Same URL</span></dd></div>
+      </dl>
+      <div class="actions">
+        <button>Discard plan</button>
+        <button class="primary">Approve &amp; close 1 tab</button>
+      </div>
+    </section>
+    <footer><span><kbd>J</kbd><kbd>K</kbd> Move</span><span><kbd>Space</kbd> Select</span><span><kbd>Enter</kbd> Open</span></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tab Inventory · Tab Organizer</title>
+  <style>
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body { margin: 0; min-height: 100vh; color: var(--text); background: var(--bg); font: 14px/1.45 system-ui, sans-serif; }
+h1,h2,h3,p { margin: 0; }
+h1 { font-size: 32px; letter-spacing: -.045em; line-height: 1.2; }
+button,input { font: inherit; color: inherit; }
+button { background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+button:hover { border-color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.muted, small { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 2px 5px; color: var(--muted); white-space: nowrap; }
+.brand { font-size: 15px; font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 10px; }
+.mark { color: var(--accent); font-size: 23px; line-height: 1; }
+.search { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--bg); color: var(--muted); }
+.search input { background: transparent; border: 0; min-width: 0; flex: 1; padding: 2px; }
+.search input::placeholder { color: var(--muted); }
+.search:focus-within { outline: 2px solid var(--accent); }
+.search input:focus-visible { outline: 0; }
+.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 650; }
+.danger { color: var(--danger); }
+.site { display: inline-grid; place-items: center; border-radius: 5px; background: color-mix(in srgb, var(--site) 16%, var(--bg)); color: var(--site); width: 23px; height: 23px; font-size: 10px; font-weight: 750; flex: none; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--group); flex: none; }
+.launch { --group: #a9a5fa; } .ops { --group: #8bceb0; } .loose { --group: #a3a6b4; }
+
+:root { --bg:#101319; --surface:#171c25; --line:#2d3647; --text:#e9edf6; --muted:#a3b0c5; --accent:#a9c8ff; --on-accent:#101d35; --danger:#ffb5b1; }
+.shell { display:grid; grid-template-columns:218px minmax(0,1fr); min-height:100vh; }
+aside { padding:23px 16px; background:#141922; border-right:1px solid var(--line); }
+aside .brand { padding:0 9px; margin-bottom:38px; }
+aside h2 { font-size:12px; color:var(--muted); margin:25px 9px 7px; }
+nav button { width:100%; display:flex; align-items:center; gap:9px; border-color:transparent; background:transparent; text-align:left; padding:8px 9px; }
+nav button[aria-current] { background:#24344f; color:#d8e7ff; font-weight:650; }
+nav .num { margin-left:auto; color:var(--muted); }
+main { min-width:0; display:flex; flex-direction:column; }
+.top { height:62px; padding:0 28px; display:flex; align-items:center; justify-content:space-between; gap:20px; border-bottom:1px solid var(--line); }
+.search { width:min(470px, 50vw); background:var(--surface); }
+.tools { display:flex; align-items:center; gap:10px; }
+.ai { color:var(--accent); }
+.ai kbd { margin-left:10px; }
+.content { padding:22px 28px 0; }
+.headline { display:flex; align-items:baseline; gap:13px; margin-bottom:15px; }
+.selection { display:flex; align-items:center; gap:8px; padding:7px 10px; background:#1b273b; border:1px solid #3b5072; border-radius:9px; margin-bottom:12px; }
+.selection strong { margin:0 5px; white-space:nowrap; }
+.selection button:last-child { margin-left:auto; }
+table { border-collapse:collapse; width:100%; table-layout:fixed; text-align:left; }
+thead { color:var(--muted); font-size:12px; }
+thead th { height:31px; font-weight:550; }
+th:first-child, td:first-child { width:42px; padding-left:12px; }
+th:nth-child(3) { width:24%; } th:nth-child(4) { width:20%; } th:last-child { width:40px; }
+tbody tr { border-top:1px solid var(--line); height:39px; }
+tbody tr:last-child { border-bottom:1px solid var(--line); }
+tbody tr.selected { background:#1b273b; }
+.tab-title { border:0; background:transparent; padding:2px 4px 2px 0; font-weight:600; display:flex; align-items:center; gap:10px; max-width:100%; text-align:left; }
+.tab-title:hover { color:var(--accent); }
+.domain { color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; }
+.group { display:inline-flex; gap:7px; align-items:center; color:var(--group); font-size:12px; }
+.row-close { min-width:30px; padding:2px 6px; background:transparent; border-color:transparent; color:var(--muted); }
+.shortcuts { padding:15px 28px; display:flex; gap:19px; color:var(--muted); font-size:12px; }
+.shortcuts kbd { margin-right:4px; }
+@media (max-width: 900px) { .shell { grid-template-columns:170px minmax(0,1fr); } .selection { flex-wrap:wrap; } .top,.content { padding-inline:16px; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand"><span class="mark" aria-hidden="true">▤</span> Tab Organizer</div>
+      <nav aria-label="Tab views">
+        <button aria-current="page">All open tabs <span class="num">12</span></button>
+        <h2>Chrome groups</h2>
+        <button class="launch"><i class="dot"></i> Product launch <span class="num">4</span></button>
+        <button class="ops"><i class="dot"></i> Operations <span class="num">3</span></button>
+        <button class="loose"><i class="dot"></i> Ungrouped <span class="num">5</span></button>
+        <h2>Saved collections</h2>
+        <button>Design references <span class="num">8</span></button>
+      </nav>
+    </aside>
+    <main>
+      <header class="top">
+        <label class="search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search open tabs" placeholder="Search open tabs"><kbd>/</kbd></label>
+        <div class="tools">
+          <button class="ai">Plan with AI <kbd>⌘ K</kbd></button>
+          <button>Settings</button>
+        </div>
+      </header>
+      <section class="content" aria-labelledby="open-title">
+        <div class="headline"><h1 id="open-title">Open tabs</h1><span class="muted num">12 tabs</span></div>
+        <div class="selection" role="group" aria-label="Actions for selected tabs">
+          <strong>2 selected</strong>
+          <button class="primary">Create group</button>
+          <button>Save collection</button>
+          <button>Add to collection</button>
+          <button class="danger">Close 2 tabs</button>
+          <button>Clear selection</button>
+        </div>
+        <table aria-label="Open tabs">
+          <thead><tr><th scope="col"><input type="checkbox" aria-label="Select all 12 tabs"></th><th scope="col">Tab</th><th scope="col">Site</th><th scope="col">Chrome group</th><th scope="col" aria-label="Close tab"></th></tr></thead>
+          <tbody>
+          <tr class="selected">
+            <td><input type="checkbox" aria-label="Select Pull requests in Product launch" checked></td>
+            <th scope="row"><button class="tab-title"><span class="site" style="--site:#c7cee1" aria-hidden="true">GH</span> Pull requests</button></th>
+            <td class="domain">github.com</td>
+            <td><span class="group launch"><i class="dot"></i>Product launch</span></td>
+            <td><button class="row-close" aria-label="Close Pull requests in Product launch">×</button></td>
+          </tr>
+          <tr class="selected">
+            <td><input type="checkbox" aria-label="Select Figma — dashboard in Product launch" checked></td>
+            <th scope="row"><button class="tab-title"><span class="site" style="--site:#f6a893" aria-hidden="true">Fi</span> Figma — dashboard</button></th>
+            <td class="domain">figma.com</td>
+            <td><span class="group launch"><i class="dot"></i>Product launch</span></td>
+            <td><button class="row-close" aria-label="Close Figma — dashboard in Product launch">×</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" aria-label="Select Launch checklist in Product launch"></td>
+            <th scope="row"><button class="tab-title"><span class="site" style="--site:#d5cfbd" aria-hidden="true">N</span> Launch checklist</button></th>
+            <td class="domain">notion.so</td>
+            <td><span class="group launch"><i class="dot"></i>Product launch</span></td>
+            <td><button class="row-close" aria-label="Close Launch checklist in Product launch">×</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" aria-label="Select Dashboard staging in Product launch"></td>
+            <th scope="row"><button class="tab-title"><span class="site" style="--site:#d0d5e3" aria-hidden="true">V</span> Dashboard staging</button></th>
+            <td class="domain">vercel.app</td>
+            <td><span class="group launch"><i class="dot"></i>Product launch</span></td>
+            <td><button class="row-close" aria-label="Close Dashboard staging in Product launch">×</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" aria-label="Select Invoicing in Operations"></td>
+            <th scope="row"><button class="tab-title"><span class="site" style="--site:#b5a8fc" aria-hidden="true">S</span> Invoicing</button></th>
+            <td class="domain">stripe.com</td>
+            <td><span class="group ops"><i class="dot"></i>Operations</span></td>
+            <td><button class="row-close" aria-label="Close Invoicing in Operations">×</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" aria-label="Select November forecast in Operations"></td>
+            <th scope="row"><button class="tab-title"><span class="site" style="--site:#95c6a8" aria-hidden="true">G</span> November forecast</button></th>
+            <td class="domain">docs.google.com</td>
+            <td><span class="group ops"><i class="dot"></i>Operations</span></td>
+            <td><button class="row-close" aria-label="Close November forecast in Operations">×</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" aria-label="Select Vendor renewals in Operations"></td>
+            <th scope="row"><button class="tab-title"><span class="site" style="--site:#b9b7fe" aria-hidden="true">L</span> Vendor renewals</button></th>
+            <td class="domain">linear.app</td>
+            <td><span class="group ops"><i class="dot"></i>Operations</span></td>
+            <td><button class="row-close" aria-label="Close Vendor renewals in Operations">×</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" aria-label="Select Pull requests in Ungrouped"></td>
+            <th scope="row"><button class="tab-title"><span class="site" style="--site:#c7cee1" aria-hidden="true">GH</span> Pull requests</button></th>
+            <td class="domain">github.com</td>
+            <td><span class="group loose"><i class="dot"></i>Ungrouped</span></td>
+            <td><button class="row-close" aria-label="Close Pull requests in Ungrouped">×</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" aria-label="Select CSS grid reference in Ungrouped"></td>
+            <th scope="row"><button class="tab-title"><span class="site" style="--site:#8ccbd6" aria-hidden="true">M</span> CSS grid reference</button></th>
+            <td class="domain">developer.mozilla.org</td>
+            <td><span class="group loose"><i class="dot"></i>Ungrouped</span></td>
+            <td><button class="row-close" aria-label="Close CSS grid reference in Ungrouped">×</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" aria-label="Select Inbox (12) in Ungrouped"></td>
+            <th scope="row"><button class="tab-title"><span class="site" style="--site:#95c6a8" aria-hidden="true">G</span> Inbox (12)</button></th>
+            <td class="domain">mail.google.com</td>
+            <td><span class="group loose"><i class="dot"></i>Ungrouped</span></td>
+            <td><button class="row-close" aria-label="Close Inbox (12) in Ungrouped">×</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" aria-label="Select Quarterly roadmap in Ungrouped"></td>
+            <th scope="row"><button class="tab-title"><span class="site" style="--site:#b9b7fe" aria-hidden="true">L</span> Quarterly roadmap</button></th>
+            <td class="domain">linear.app</td>
+            <td><span class="group loose"><i class="dot"></i>Ungrouped</span></td>
+            <td><button class="row-close" aria-label="Close Quarterly roadmap in Ungrouped">×</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" aria-label="Select Extension storage API in Ungrouped"></td>
+            <th scope="row"><button class="tab-title"><span class="site" style="--site:#ebbe80" aria-hidden="true">C</span> Extension storage API</button></th>
+            <td class="domain">developer.chrome.com</td>
+            <td><span class="group loose"><i class="dot"></i>Ungrouped</span></td>
+            <td><button class="row-close" aria-label="Close Extension storage API in Ungrouped">×</button></td>
+          </tr>
+          </tbody>
+        </table>
+      </section>
+      <footer class="shortcuts"><span><kbd>J</kbd><kbd>K</kbd> Move</span><span><kbd>Space</kbd> Select</span><span><kbd>Enter</kbd> Open</span></footer>
+    </main>
+  </div>
+</body>
+</html>
