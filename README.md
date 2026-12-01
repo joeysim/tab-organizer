@@ -5,6 +5,7 @@
 AI-powered Chrome extension that helps you tame tab sprawl — search, group, save, and restore tabs from a single dashboard.
 
 > New here? [ABOUT.md](ABOUT.md) explains the why, the design decisions, and the privacy model.
+> Picking up the work? [docs/HANDOFF.md](docs/HANDOFF.md) has the current state, open decisions and known issues.
 
 ## Features
 
